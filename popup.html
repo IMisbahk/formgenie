@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FormGenie</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0e0e0e;
+      --surface: #1a1a1a;
+      --border: #2e2e2e;
+      --accent: #c8f04a;
+      --accent-dim: #9ab835;
+      --text: #f0f0f0;
+      --muted: #777;
+      --danger: #ff4d4d;
+      --radius: 6px;
+    }
+
+    body {
+      width: 360px;
+      min-height: 480px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+    }
+
+    header {
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-family: 'Space Mono', monospace;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: -0.5px;
+    }
+
+    .logo span { color: var(--muted); font-weight: 400; }
+
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+      text-transform: uppercase;
+    }
+
+    .tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .panel { display: none; padding: 16px 20px; }
+    .panel.active { display: block; }
+
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input, textarea {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 10px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 60px;
+      font-size: 12px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 10px;
+      border-radius: var(--radius);
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s;
+      text-transform: uppercase;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0e0e0e;
+    }
+
+    .btn-primary:hover { background: var(--accent-dim); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid var(--danger);
+      margin-top: 6px;
+    }
+
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+
+    .fill-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+
+    .toggle-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .toggle-copy strong {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .toggle-copy span {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-flex;
+      width: 46px;
+      height: 26px;
+      flex: 0 0 auto;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: #2b2b2b;
+      border: 1px solid var(--border);
+      transition: background 0.2s ease, border-color 0.2s ease;
+      cursor: pointer;
+    }
+
+    .slider::before {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #f0f0f0;
+      transition: transform 0.2s ease;
+    }
+
+    .switch input:checked + .slider {
+      background: rgba(200, 240, 74, 0.18);
+      border-color: var(--accent);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+      background: var(--accent);
+    }
+
+    .status-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      min-height: 80px;
+      font-family: 'Space Mono', monospace;
+      line-height: 1.6;
+    }
+
+    .status-box.success { border-color: var(--accent); color: var(--accent); }
+    .status-box.error { border-color: var(--danger); color: var(--danger); }
+    .status-box.loading { color: var(--text); }
+
+    .api-note {
+      font-size: 10px;
+      color: var(--muted);
+      text-align: center;
+      padding-top: 4px;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .saved-badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #0e0e0e;
+      font-family: 'Space Mono', monospace;
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      text-transform: uppercase;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .saved-badge.show { opacity: 1; }
+
+    select {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 10px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.15s;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23777' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+    }
+
+    select:focus { border-color: var(--accent); }
+    select option { background: var(--surface); }
+
+    .section-title {
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">form<span>genie</span></div>
+  <span id="savedBadge" class="saved-badge">saved ✓</span>
+</header>
+
+<div class="tabs">
+  <div class="tab active" data-tab="fill">Fill</div>
+  <div class="tab" data-tab="profile">Profile</div>
+  <div class="tab" data-tab="settings">Settings</div>
+</div>
+
+<!-- FILL TAB -->
+<div class="panel active" id="tab-fill">
+  <div class="fill-panel">
+    <div class="section-title">AI Form Filler</div>
+    <div class="status-box" id="statusBox">Ready to fill. Click the button below to detect and fill forms on this page.</div>
+    <div class="toggle-row">
+      <div class="toggle-copy">
+        <strong>Autofill on page load</strong>
+        <span>Automatically scan and fill supported forms when the page or SPA view loads.</span>
+      </div>
+      <label class="switch" for="autofillToggle">
+        <input type="checkbox" id="autofillToggle" />
+        <span class="slider"></span>
+      </label>
+    </div>
+    <button class="btn btn-primary" id="fillBtn">⚡ Fill This Page</button>
+    <button class="btn btn-secondary" id="clearBtn">Clear Filled Fields</button>
+  </div>
+</div>
+
+<!-- PROFILE TAB -->
+<div class="panel" id="tab-profile">
+  <div class="section-title">Your Info</div>
+  <div class="field-group row">
+    <div>
+      <label>First Name</label>
+      <input type="text" id="firstName" placeholder="Misbah"/>
+    </div>
+    <div>
+      <label>Last Name</label>
+      <input type="text" id="lastName" placeholder="Khan"/>
+    </div>
+  </div>
+  <div class="field-group">
+    <label>Email</label>
+    <input type="email" id="email" placeholder="you@example.com"/>
+  </div>
+  <div class="field-group">
+    <label>Phone</label>
+    <input type="tel" id="phone" placeholder="+91 98765 43210"/>
+  </div>
+  <div class="field-group">
+    <label>Address</label>
+    <input type="text" id="address" placeholder="Street, City"/>
+  </div>
+  <div class="field-group row">
+    <div>
+      <label>City</label>
+      <input type="text" id="city" placeholder="Lucknow"/>
+    </div>
+    <div>
+      <label>PIN / ZIP</label>
+      <input type="text" id="zip" placeholder="226001"/>
+    </div>
+  </div>
+  <div class="field-group row">
+    <div>
+      <label>State</label>
+      <input type="text" id="state" placeholder="Uttar Pradesh"/>
+    </div>
+    <div>
+      <label>Country</label>
+      <input type="text" id="country" placeholder="India"/>
+    </div>
+  </div>
+  <div class="field-group">
+    <label>Company / Org</label>
+    <input type="text" id="company" placeholder="Optional"/>
+  </div>
+  <div class="field-group">
+    <label>Website / Portfolio</label>
+    <input type="url" id="website" placeholder="https://"/>
+  </div>
+  <div class="field-group">
+    <label>Bio / About (for text areas)</label>
+    <textarea id="bio" placeholder="Short description about yourself..."></textarea>
+  </div>
+  <button class="btn btn-primary" id="saveProfile">Save Profile</button>
+</div>
+
+<!-- SETTINGS TAB -->
+<div class="panel" id="tab-settings">
+  <div class="section-title">API Settings</div>
+
+  <div class="field-group">
+    <label>Provider</label>
+    <select id="provider">
+      <option value="anthropic">Anthropic (Claude)</option>
+      <option value="openai_compat">OpenAI-compatible (Groq, NVIDIA NIM, Together, etc.)</option>
+    </select>
+  </div>
+
+  <div class="field-group" id="baseUrlGroup" style="display:none">
+    <label>Base URL</label>
+    <input type="url" id="baseUrl" placeholder="https://api.groq.com/openai/v1"/>
+    <p class="api-note" style="margin-top:6px;text-align:left">
+      Groq: api.groq.com/openai/v1 &nbsp;|&nbsp; NVIDIA: integrate.api.nvidia.com/v1 &nbsp;|&nbsp; Together: api.together.xyz/v1
+    </p>
+  </div>
+
+  <div class="field-group">
+    <label>Model Name</label>
+    <input type="text" id="modelName" placeholder="claude-sonnet-4-20250514"/>
+  </div>
+
+  <div class="field-group">
+    <label>API Key</label>
+    <input type="password" id="apiKey" placeholder="sk-..."/>
+  </div>
+
+  <p class="api-note">Stored locally only. Sent directly to your chosen API endpoint.</p>
+  <br/>
+  <button class="btn btn-primary" id="saveSettings">Save Settings</button>
+  <button class="btn btn-danger" id="clearAll">Clear All Data</button>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>
