@@ -1,0 +1,30 @@
+.DS_Store
+Thumbs.db
+
+# Editor / OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Build / archive artifacts
+dist/
+build/
+release/
+*.zip
+*.crx
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local test output
+coverage/
+screenshots/
+playwright-report/
+
+# Dependency directories
+node_modules/
